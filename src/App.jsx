@@ -37,8 +37,8 @@ export default function App() {
             }
           >
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/reservas" element={<ListadoReservas />} />
             <Route path="/reservas/nueva" element={<NuevaReserva />} />
-            <Route path="/reservas/nueva" element={<Placeholder title="Nueva reserva de mostrador" />} />
             <Route path="/reservas/:id" element={<Placeholder title="Detalle de reserva" />} />
             <Route path="/habitaciones" element={<GestionHabitaciones />} />
             <Route path="/usuarios" element={<GestionUsuarios />} />
