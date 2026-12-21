@@ -7,6 +7,8 @@ import Dashboard from './pages/Dashboard'
 import ReservaPublica from './pages/ReservaPublica'
 import ConsultaReserva from './pages/ConsultaReserva'
 import GestionHabitaciones from './pages/GestionHabitaciones'
+import ListadoReservas from './pages/ListadoReservas'
+import GestionUsuarios from './pages/GestionUsuarios'
 
 function Placeholder({ title }) {
   return (
@@ -33,9 +35,11 @@ export default function App() {
             }
           >
             <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/reservas" element={<Placeholder title="Reservas" />} />
+            <Route path="/reservas" element={<ListadoReservas />} />
+            <Route path="/reservas/nueva" element={<Placeholder title="Nueva reserva de mostrador" />} />
+            <Route path="/reservas/:id" element={<Placeholder title="Detalle de reserva" />} />
             <Route path="/habitaciones" element={<GestionHabitaciones />} />
-            <Route path="/usuarios" element={<Placeholder title="Gestión de Usuarios" />} />
+            <Route path="/usuarios" element={<GestionUsuarios />} />
             <Route path="/caja" element={<Placeholder title="Caja y Reportes" />} />
           </Route>
 
