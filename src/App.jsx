@@ -4,6 +4,8 @@ import ProtectedRoute from './components/ProtectedRoute'
 import Layout from './components/Layout'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
+import ReservaPublica from './pages/ReservaPublica'
+import ConsultaReserva from './pages/ConsultaReserva'
 
 function Placeholder({ title }) {
   return (
@@ -20,7 +22,8 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
-
+          <Route path="/reservar" element={<ReservaPublica />} />
+          <Route path="/consulta" element={<ConsultaReserva />} />
           <Route
             element={
               <ProtectedRoute roles={['admin', 'recepcion']}>
