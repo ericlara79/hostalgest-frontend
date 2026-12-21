@@ -42,6 +42,33 @@ export default function CajaReportes() {
     setMostrarForm(false)
   }
 
+  // Exportar el cierre de caja / movimientos filtrados a CSV
+  const exportarCSV = () => {
+    const encabezado = ['Fecha', 'Tipo', 'Descripcion', 'Monto']
+    const filas = movimientosFiltrados.map((m) => [
+      m.fecha,
+      m.tipo,
+      `"${m.descripcion.replace(/"/g, '""')}"`,
+      m.monto,
+    ])
+    const resumenFilas = [
+      [],
+      ['Resumen del periodo'],
+      ['Ingresos', resumen.ingresos],
+      ['Gastos', resumen.gastos],
+      ['Saldo', resumen.saldo],
+    ]
+    const csv = [encabezado, ...filas, ...resumenFilas].map((f) => f.join(',')).join('\n')
+
+    const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `cierre-caja-${fechaFiltro || 'todo'}.csv`
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
@@ -49,12 +76,20 @@ export default function CajaReportes() {
           <h1 className="text-2xl font-bold text-gray-800">Caja y Reportes</h1>
           <p className="text-gray-500 text-sm">Movimientos de caja, gastos y cierre diario</p>
         </div>
-        <button
-          onClick={() => { setError(''); setMostrarForm(true) }}
-          className="bg-red-600 hover:bg-red-700 text-white font-medium px-4 py-2 rounded-lg"
-        >
-          + Registrar gasto
-        </button>
+        <div className="flex gap-2">
+          <button
+            onClick={exportarCSV}
+            className="bg-slate-800 hover:bg-slate-900 text-white font-medium px-4 py-2 rounded-lg"
+          >
+            Exportar CSV
+          </button>
+          <button
+            onClick={() => { setError(''); setMostrarForm(true) }}
+            className="bg-red-600 hover:bg-red-700 text-white font-medium px-4 py-2 rounded-lg"
+          >
+            + Registrar gasto
+          </button>
+        </div>
       </div>
 
       {/* Resumen del día / periodo filtrado */}
