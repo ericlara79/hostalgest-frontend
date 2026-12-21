@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { consultarReservaPorCodigo } from '../api/reservas'
+import { extraerMensajeError } from '../api/errorHelper'
 
 export default function ConsultaReserva() {
   const [codigo, setCodigo] = useState('')
@@ -17,7 +18,7 @@ export default function ConsultaReserva() {
       const res = await consultarReservaPorCodigo(codigo.trim())
       setReserva(res.data)
     } catch (err) {
-      setError(err.response?.data?.message || 'Reserva no encontrada')
+      setError(extraerMensajeError(err, 'Reserva no encontrada'))
     } finally {
       setLoading(false)
     }

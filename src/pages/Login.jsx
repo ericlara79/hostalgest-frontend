@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { Link } from 'react-router-dom'
+import { extraerMensajeError } from '../api/errorHelper'
 
 export default function Login() {
   const { login } = useAuth()
@@ -19,8 +19,7 @@ export default function Login() {
       await login(email, password)
       navigate('/dashboard')
     } catch (err) {
-      const msg = err.response?.data?.message || 'Error al iniciar sesión'
-      setError(msg)
+      setError(extraerMensajeError(err, 'Error al iniciar sesión'))
     } finally {
       setLoading(false)
     }
@@ -79,11 +78,12 @@ export default function Login() {
             {loading ? 'Ingresando...' : 'Iniciar sesión'}
           </button>
         </form>
+
         <div className="text-center mt-4 text-sm">
-  <Link to="/reservar" className="text-blue-600 hover:underline">
-    ¿Eres huésped? Reserva aquí
-  </Link>
-</div>
+          <Link to="/reservar" className="text-blue-600 hover:underline">
+            ¿Eres huésped? Reserva aquí
+          </Link>
+        </div>
       </div>
     </div>
   )

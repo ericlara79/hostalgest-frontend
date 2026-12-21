@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import { extraerMensajeError } from '../api/errorHelper'
 
 const huespedesMock = [
   { id: 1, nombre: 'Juan Pérez', documento: '12345678', telefono: '3001234567', email: 'juan@mail.com' },

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { consultarDisponibilidad } from '../api/habitaciones'
 import { crearReservaPublica } from '../api/reservas'
+import { extraerMensajeError } from '../api/errorHelper'
 import { Link } from 'react-router-dom'
 
 export default function ReservaPublica() {
@@ -39,7 +40,7 @@ export default function ReservaPublica() {
       const res = await consultarDisponibilidad(form.inicio, form.fin)
       setHabitaciones(res.data)
     } catch (err) {
-      setError(err.response?.data?.message || 'No se pudo consultar disponibilidad')
+      setError(extraerMensajeError(err, 'No se pudo consultar disponibilidad'))
     } finally {
       setCargandoDisp(false)
     }
@@ -61,7 +62,7 @@ export default function ReservaPublica() {
       const res = await crearReservaPublica({ ...form, habitacion_id: habitacionId })
       setCodigo(res.data.codigo || res.data.reserva?.codigo || '')
     } catch (err) {
-      setError(err.response?.data?.message || 'No se pudo crear la reserva')
+      setError(extraerMensajeError(err, 'No se pudo crear la reserva'))
     } finally {
       setEnviando(false)
     }
