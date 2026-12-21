@@ -1,16 +1,26 @@
-# React + Vite
+# HostalGest - Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicación web (SPA) para la gestión de hostales y moteles: estado de habitaciones, reservas, huéspedes, cobros y caja diaria.
 
-Currently, two official plugins are available:
+Proyecto de la asignatura **Ingeniería Web (ACA)**.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tecnologías
 
-## React Compiler
+- **React 19** + **Vite**
+- **React Router DOM** (rutas)
+- **Axios** (consumo de API REST)
+- **Tailwind CSS v4** (estilos)
+- **JavaScript (JSX)**
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Requisitos previos
 
-## Expanding the ESLint configuration
+- Node.js 18+ (probado con v26)
+- npm 9+
+- Backend Laravel de HostalGest corriendo (ver repo `hostalgest`)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Instalación
+
+```bash
+git clone https://github.com/ericlara79/hostalgest-frontend.git
+cd hostalgest-frontend
+npm install
