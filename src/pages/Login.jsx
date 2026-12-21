@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { Link } from 'react-router-dom'
 
 export default function Login() {
   const { login } = useAuth()
@@ -78,6 +79,11 @@ export default function Login() {
             {loading ? 'Ingresando...' : 'Iniciar sesión'}
           </button>
         </form>
+        <div className="text-center mt-4 text-sm">
+  <Link to="/reservar" className="text-blue-600 hover:underline">
+    ¿Eres huésped? Reserva aquí
+  </Link>
+</div>
       </div>
     </div>
   )
