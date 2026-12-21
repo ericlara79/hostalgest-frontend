@@ -11,6 +11,7 @@ export default function CajaReportes() {
   const [movimientos, setMovimientos] = useState(movimientosIniciales)
   const [fechaFiltro, setFechaFiltro] = useState('')
   const [mostrarForm, setMostrarForm] = useState(false)
+  const [error, setError] = useState('')
   const [form, setForm] = useState({ descripcion: '', monto: '', fecha: new Date().toISOString().slice(0, 10) })
 
   const movimientosFiltrados = useMemo(() => {
@@ -27,6 +28,11 @@ export default function CajaReportes() {
 
   const guardarGasto = (e) => {
     e.preventDefault()
+    if (Number(form.monto) <= 0) {
+      setError('El monto debe ser mayor a 0')
+      return
+    }
+    setError('')
     const nuevoId = Math.max(...movimientos.map((m) => m.id), 0) + 1
     setMovimientos([
       ...movimientos,
@@ -44,7 +50,7 @@ export default function CajaReportes() {
           <p className="text-gray-500 text-sm">Movimientos de caja, gastos y cierre diario</p>
         </div>
         <button
-          onClick={() => setMostrarForm(true)}
+          onClick={() => { setError(''); setMostrarForm(true) }}
           className="bg-red-600 hover:bg-red-700 text-white font-medium px-4 py-2 rounded-lg"
         >
           + Registrar gasto
@@ -94,12 +100,19 @@ export default function CajaReportes() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Monto</label>
-              <input type="number" name="monto" value={form.monto} onChange={handleChange} required className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              <input type="number" min="1" name="monto" value={form.monto} onChange={handleChange} required className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Fecha</label>
               <input type="date" name="fecha" value={form.fecha} onChange={handleChange} required className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
             </div>
+
+            {error && (
+              <div className="sm:col-span-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-3 py-2">
+                {error}
+              </div>
+            )}
+
             <div className="sm:col-span-3 flex gap-2 justify-end">
               <button type="button" onClick={() => setMostrarForm(false)} className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700">Cancelar</button>
               <button type="submit" className="px-4 py-2 rounded-lg bg-red-600 text-white font-medium">Guardar gasto</button>

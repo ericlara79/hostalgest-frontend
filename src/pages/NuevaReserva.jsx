@@ -64,6 +64,14 @@ export default function NuevaReserva() {
       setError('Debes seleccionar o registrar un huésped')
       return
     }
+    if (!form.inicio || !form.fin) {
+      setError('Debes seleccionar fecha de inicio y fin')
+      return
+    }
+    if (new Date(form.fin) <= new Date(form.inicio)) {
+      setError('La fecha de fin debe ser posterior a la de inicio')
+      return
+    }
     if (!form.habitacion_id) {
       setError('Debes seleccionar una habitación')
       return
@@ -131,7 +139,7 @@ export default function NuevaReserva() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Fin</label>
-              <input type="datetime-local" name="fin" value={form.fin} onChange={handleChange} required className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              <input type="datetime-local" name="fin" value={form.fin} min={form.inicio} onChange={handleChange} required className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Tarifa</label>

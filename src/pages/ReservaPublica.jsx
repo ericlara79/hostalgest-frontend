@@ -26,6 +26,14 @@ export default function ReservaPublica() {
 
   const buscarDisponibilidad = async () => {
     setError('')
+    if (!form.inicio || !form.fin) {
+      setError('Debes seleccionar fecha de inicio y fin')
+      return
+    }
+    if (new Date(form.fin) <= new Date(form.inicio)) {
+      setError('La fecha de fin debe ser posterior a la de inicio')
+      return
+    }
     setCargandoDisp(true)
     try {
       const res = await consultarDisponibilidad(form.inicio, form.fin)
@@ -39,11 +47,15 @@ export default function ReservaPublica() {
 
   const handleReservar = async (e) => {
     e.preventDefault()
+    setError('')
+    if (new Date(form.fin) <= new Date(form.inicio)) {
+      setError('La fecha de fin debe ser posterior a la de inicio')
+      return
+    }
     if (!habitacionId) {
       setError('Selecciona una habitación')
       return
     }
-    setError('')
     setEnviando(true)
     try {
       const res = await crearReservaPublica({ ...form, habitacion_id: habitacionId })
@@ -95,6 +107,7 @@ export default function ReservaPublica() {
               type="datetime-local"
               name="fin"
               value={form.fin}
+              min={form.inicio}
               onChange={handleChange}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg"
             />

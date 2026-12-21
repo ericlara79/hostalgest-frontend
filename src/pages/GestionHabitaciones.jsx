@@ -20,6 +20,7 @@ export default function GestionHabitaciones() {
   const [habitaciones, setHabitaciones] = useState(habitacionesIniciales)
   const [mostrarForm, setMostrarForm] = useState(false)
   const [editando, setEditando] = useState(null)
+  const [error, setError] = useState('')
   const [form, setForm] = useState({
     numero: '',
     tipo: '',
@@ -31,12 +32,14 @@ export default function GestionHabitaciones() {
 
   const abrirNueva = () => {
     setEditando(null)
+    setError('')
     setForm({ numero: '', tipo: '', descripcion: '', tarifa_noche: '', tarifa_hora: '', estado: 'disponible' })
     setMostrarForm(true)
   }
 
   const abrirEditar = (h) => {
     setEditando(h.id)
+    setError('')
     setForm({ ...h })
     setMostrarForm(true)
   }
@@ -47,6 +50,11 @@ export default function GestionHabitaciones() {
 
   const guardar = (e) => {
     e.preventDefault()
+    if (Number(form.tarifa_noche) <= 0 || Number(form.tarifa_hora) <= 0) {
+      setError('Las tarifas deben ser mayores a 0')
+      return
+    }
+    setError('')
     if (editando) {
       setHabitaciones(habitaciones.map((h) => (h.id === editando ? { ...form, id: h.id } : h)))
     } else {
@@ -95,11 +103,11 @@ export default function GestionHabitaciones() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Tarifa por noche</label>
-              <input type="number" name="tarifa_noche" value={form.tarifa_noche} onChange={handleChange} required className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              <input type="number" min="1" name="tarifa_noche" value={form.tarifa_noche} onChange={handleChange} required className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Tarifa por hora</label>
-              <input type="number" name="tarifa_hora" value={form.tarifa_hora} onChange={handleChange} required className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              <input type="number" min="1" name="tarifa_hora" value={form.tarifa_hora} onChange={handleChange} required className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Estado</label>
@@ -109,6 +117,13 @@ export default function GestionHabitaciones() {
                 ))}
               </select>
             </div>
+
+            {error && (
+              <div className="sm:col-span-2 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-3 py-2">
+                {error}
+              </div>
+            )}
+
             <div className="sm:col-span-2 flex gap-2 justify-end">
               <button type="button" onClick={() => setMostrarForm(false)} className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700">
                 Cancelar
