@@ -9,6 +9,7 @@ import ConsultaReserva from './pages/ConsultaReserva'
 import GestionHabitaciones from './pages/GestionHabitaciones'
 import ListadoReservas from './pages/ListadoReservas'
 import GestionUsuarios from './pages/GestionUsuarios'
+import CajaReportes from './pages/CajaReportes'
 
 function Placeholder({ title }) {
   return (
@@ -40,7 +41,7 @@ export default function App() {
             <Route path="/reservas/:id" element={<Placeholder title="Detalle de reserva" />} />
             <Route path="/habitaciones" element={<GestionHabitaciones />} />
             <Route path="/usuarios" element={<GestionUsuarios />} />
-            <Route path="/caja" element={<Placeholder title="Caja y Reportes" />} />
+            <Route path="/caja" element={<CajaReportes />} />
           </Route>
 
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
