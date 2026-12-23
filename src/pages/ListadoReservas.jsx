@@ -1,13 +1,7 @@
-import { useState, useMemo } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
-
-const reservasMock = [
-  { id: 1, codigo: 'RES-001', huesped: 'Juan Pérez', documento: '12345678', habitacion: '101', fecha_inicio: '2026-12-21T14:00', fecha_fin: '2026-12-22T12:00', tipo_tarifa: 'noche', total: 80000, estado: 'confirmada', origen: 'web' },
-  { id: 2, codigo: 'RES-002', huesped: 'María López', documento: '87654321', habitacion: '102', fecha_inicio: '2026-12-21T10:00', fecha_fin: '2026-12-21T18:00', tipo_tarifa: 'hora', total: 60000, estado: 'en_curso', origen: 'mostrador' },
-  { id: 3, codigo: 'RES-003', huesped: 'Carlos Ruiz', documento: '11223344', habitacion: '103', fecha_inicio: '2026-12-22T14:00', fecha_fin: '2026-12-23T12:00', tipo_tarifa: 'noche', total: 180000, estado: 'pendiente', origen: 'web' },
-  { id: 4, codigo: 'RES-004', huesped: 'Ana Torres', documento: '44332211', habitacion: '104', fecha_inicio: '2026-12-20T14:00', fecha_fin: '2026-12-21T12:00', tipo_tarifa: 'noche', total: 120000, estado: 'finalizada', origen: 'mostrador' },
-  { id: 5, codigo: 'RES-005', huesped: 'Pedro Gómez', documento: '55667788', habitacion: '105', fecha_inicio: '2026-12-25T14:00', fecha_fin: '2026-12-26T12:00', tipo_tarifa: 'noche', total: 80000, estado: 'cancelada', origen: 'web' },
-]
+import { listarReservas } from '../api/reservas'
+import { extraerMensajeError } from '../api/errorHelper'
 
 const estadoBadge = {
   pendiente: 'bg-gray-100 text-gray-700',
@@ -18,23 +12,72 @@ const estadoBadge = {
 }
 
 export default function ListadoReservas() {
-  const [reservas] = useState(reservasMock)
+  const [reservas, setReservas] = useState([])
+  const [cargando, setCargando] = useState(true)
+  const [error, setError] = useState('')
   const [filtroEstado, setFiltroEstado] = useState('')
   const [filtroTexto, setFiltroTexto] = useState('')
+
+  const cargarReservas = async () => {
+    setCargando(true)
+    setError('')
+    try {
+      const res = await listarReservas()
+      const data = Array.isArray(res.data) ? res.data : res.data.data || []
+      setReservas(data)
+    } catch (err) {
+      setError(extraerMensajeError(err, 'No se pudieron cargar las reservas'))
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  useEffect(() => {
+    cargarReservas()
+  }, [])
 
   const filtradas = useMemo(() => {
     return reservas.filter((r) => {
       const coincideEstado = !filtroEstado || r.estado === filtroEstado
       const texto = filtroTexto.toLowerCase()
+
+      // Dependiendo de cómo devuelva el backend la relación, puede venir:
+      // r.huesped?.nombre, r.huesped_nombre, r.huesped (string), etc.
+      const huespedNombre = (
+        r.huesped?.nombre ||
+        r.huesped_nombre ||
+        (typeof r.huesped === 'string' ? r.huesped : '') ||
+        ''
+      ).toLowerCase()
+
+      const huespedDoc = String(
+        r.huesped?.documento || r.documento || ''
+      )
+
+      const habitacionNumero = String(
+        r.habitacion?.numero || r.habitacion_numero || r.habitacion_id || ''
+      )
+
       const coincideTexto =
         !texto ||
-        r.codigo.toLowerCase().includes(texto) ||
-        r.huesped.toLowerCase().includes(texto) ||
-        r.documento.includes(texto) ||
-        r.habitacion.includes(texto)
+        String(r.codigo || '').toLowerCase().includes(texto) ||
+        huespedNombre.includes(texto) ||
+        huespedDoc.includes(texto) ||
+        habitacionNumero.includes(texto)
+
       return coincideEstado && coincideTexto
     })
   }, [reservas, filtroEstado, filtroTexto])
+
+  const getHuespedNombre = (r) =>
+    r.huesped?.nombre || r.huesped_nombre || (typeof r.huesped === 'string' ? r.huesped : '—')
+
+  const getHuespedDoc = (r) => r.huesped?.documento || r.documento || ''
+
+  const getHabitacionNumero = (r) =>
+    r.habitacion?.numero || r.habitacion_numero || r.habitacion_id || '—'
+
+  const formatearFecha = (f) => (f ? String(f).replace('T', ' ').slice(0, 16) : '—')
 
   return (
     <div>
@@ -43,13 +86,28 @@ export default function ListadoReservas() {
           <h1 className="text-2xl font-bold text-gray-800">Reservas</h1>
           <p className="text-gray-500 text-sm">Listado y filtros de reservas del establecimiento</p>
         </div>
-        <Link
-          to="/reservas/nueva"
-          className="bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-lg"
-        >
-          + Nueva reserva
-        </Link>
+        <div className="flex gap-2">
+          <button
+            onClick={cargarReservas}
+            disabled={cargando}
+            className="bg-slate-800 hover:bg-slate-900 text-white font-medium px-4 py-2 rounded-lg disabled:opacity-60"
+          >
+            {cargando ? 'Cargando...' : 'Actualizar'}
+          </button>
+          <Link
+            to="/reservas/nueva"
+            className="bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-lg"
+          >
+            + Nueva reserva
+          </Link>
+        </div>
       </div>
+
+      {error && (
+        <div className="mb-4 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-3 py-2">
+          {error}
+        </div>
+      )}
 
       {/* Filtros */}
       <div className="bg-white rounded-xl shadow-sm p-4 mb-6 flex flex-wrap gap-3">
@@ -90,36 +148,41 @@ export default function ListadoReservas() {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {filtradas.map((r) => (
-              <tr key={r.id} className="hover:bg-gray-50">
-                <td className="px-4 py-3 font-mono font-semibold">{r.codigo}</td>
-                <td className="px-4 py-3">
-                  <div>{r.huesped}</div>
-                  <div className="text-xs text-gray-400">{r.documento}</div>
-                </td>
-                <td className="px-4 py-3">#{r.habitacion}</td>
-                <td className="px-4 py-3">{r.fecha_inicio.replace('T', ' ')}</td>
-                <td className="px-4 py-3">{r.fecha_fin.replace('T', ' ')}</td>
-                <td className="px-4 py-3 font-semibold">${r.total.toLocaleString('es-CO')}</td>
-                <td className="px-4 py-3 capitalize">{r.origen}</td>
-                <td className="px-4 py-3">
-                  <span className={`px-2 py-1 rounded-full text-xs font-semibold ${estadoBadge[r.estado]}`}>
-                    {r.estado.replace('_', ' ')}
-                  </span>
-                </td>
-                <td className="px-4 py-3 text-right">
-                  <Link to={`/reservas/${r.id}`} className="text-blue-600 hover:underline">
-                    Ver detalle
-                  </Link>
-                </td>
+            {cargando ? (
+              <tr>
+                <td colSpan={9} className="text-center text-gray-400 py-6">Cargando reservas...</td>
               </tr>
-            ))}
-            {filtradas.length === 0 && (
+            ) : filtradas.length === 0 ? (
               <tr>
                 <td colSpan={9} className="text-center text-gray-400 py-6">
                   No hay reservas que coincidan con los filtros.
                 </td>
               </tr>
+            ) : (
+              filtradas.map((r) => (
+                <tr key={r.id} className="hover:bg-gray-50">
+                  <td className="px-4 py-3 font-mono font-semibold">{r.codigo}</td>
+                  <td className="px-4 py-3">
+                    <div>{getHuespedNombre(r)}</div>
+                    <div className="text-xs text-gray-400">{getHuespedDoc(r)}</div>
+                  </td>
+                  <td className="px-4 py-3">#{getHabitacionNumero(r)}</td>
+                  <td className="px-4 py-3">{formatearFecha(r.fecha_inicio)}</td>
+                  <td className="px-4 py-3">{formatearFecha(r.fecha_fin)}</td>
+                  <td className="px-4 py-3 font-semibold">${Number(r.total || 0).toLocaleString('es-CO')}</td>
+                  <td className="px-4 py-3 capitalize">{r.origen || '—'}</td>
+                  <td className="px-4 py-3">
+                    <span className={`px-2 py-1 rounded-full text-xs font-semibold ${estadoBadge[r.estado] || 'bg-gray-100 text-gray-700'}`}>
+                      {String(r.estado || '').replace('_', ' ')}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <Link to={`/reservas/${r.id}`} className="text-blue-600 hover:underline">
+                      Ver detalle
+                    </Link>
+                  </td>
+                </tr>
+              ))
             )}
           </tbody>
         </table>
