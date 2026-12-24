@@ -1,54 +1,88 @@
-import { useState, useMemo } from 'react'
-
-const movimientosIniciales = [
-  { id: 1, tipo: 'ingreso', monto: 160000, descripcion: 'Check-out reserva RES-001', fecha: '2026-12-21', reserva_id: 1 },
-  { id: 2, tipo: 'ingreso', monto: 60000, descripcion: 'Check-out reserva RES-002', fecha: '2026-12-21', reserva_id: 2 },
-  { id: 3, tipo: 'gasto', monto: 25000, descripcion: 'Compra de aseo', fecha: '2026-12-21', reserva_id: null },
-  { id: 4, tipo: 'ingreso', monto: 120000, descripcion: 'Check-out reserva RES-004', fecha: '2026-12-20', reserva_id: 4 },
-]
+import { useState, useEffect, useMemo } from 'react'
+import { listarMovimientos, registrarGasto } from '../api/caja'
+import { extraerMensajeError } from '../api/errorHelper'
 
 export default function CajaReportes() {
-  const [movimientos, setMovimientos] = useState(movimientosIniciales)
+  const [movimientos, setMovimientos] = useState([])
+  const [cargando, setCargando] = useState(true)
   const [fechaFiltro, setFechaFiltro] = useState('')
   const [mostrarForm, setMostrarForm] = useState(false)
-  const [error, setError] = useState('')
-  const [form, setForm] = useState({ descripcion: '', monto: '', fecha: new Date().toISOString().slice(0, 10) })
+  const [guardando, setGuardando] = useState(false)
+  const [errorGlobal, setErrorGlobal] = useState('')
+  const [errorForm, setErrorForm] = useState('')
+  const [form, setForm] = useState({
+    descripcion: '',
+    monto: '',
+    fecha: new Date().toISOString().slice(0, 10),
+  })
 
-  const movimientosFiltrados = useMemo(() => {
-    return movimientos.filter((m) => !fechaFiltro || m.fecha === fechaFiltro)
-  }, [movimientos, fechaFiltro])
+  const cargarMovimientos = async (fecha = fechaFiltro) => {
+    setCargando(true)
+    setErrorGlobal('')
+    try {
+      const res = await listarMovimientos(fecha || undefined)
+      const data = Array.isArray(res.data) ? res.data : res.data.data || []
+      setMovimientos(data)
+    } catch (err) {
+      setErrorGlobal(extraerMensajeError(err, 'No se pudieron cargar los movimientos'))
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  useEffect(() => {
+    cargarMovimientos()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const handleFiltrar = (e) => {
+    const fecha = e.target.value
+    setFechaFiltro(fecha)
+    cargarMovimientos(fecha)
+  }
 
   const resumen = useMemo(() => {
-    const ingresos = movimientosFiltrados.filter((m) => m.tipo === 'ingreso').reduce((s, m) => s + m.monto, 0)
-    const gastos = movimientosFiltrados.filter((m) => m.tipo === 'gasto').reduce((s, m) => s + m.monto, 0)
+    const ingresos = movimientos
+      .filter((m) => m.tipo === 'ingreso')
+      .reduce((s, m) => s + Number(m.monto || 0), 0)
+    const gastos = movimientos
+      .filter((m) => m.tipo === 'gasto')
+      .reduce((s, m) => s + Number(m.monto || 0), 0)
     return { ingresos, gastos, saldo: ingresos - gastos }
-  }, [movimientosFiltrados])
+  }, [movimientos])
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
-  const guardarGasto = (e) => {
+  const guardarGasto = async (e) => {
     e.preventDefault()
     if (Number(form.monto) <= 0) {
-      setError('El monto debe ser mayor a 0')
+      setErrorForm('El monto debe ser mayor a 0')
       return
     }
-    setError('')
-    const nuevoId = Math.max(...movimientos.map((m) => m.id), 0) + 1
-    setMovimientos([
-      ...movimientos,
-      { id: nuevoId, tipo: 'gasto', monto: Number(form.monto), descripcion: form.descripcion, fecha: form.fecha, reserva_id: null },
-    ])
-    setForm({ descripcion: '', monto: '', fecha: new Date().toISOString().slice(0, 10) })
-    setMostrarForm(false)
+    setErrorForm('')
+    setGuardando(true)
+    try {
+      await registrarGasto({
+        descripcion: form.descripcion,
+        monto: Number(form.monto),
+        fecha: form.fecha,
+      })
+      setForm({ descripcion: '', monto: '', fecha: new Date().toISOString().slice(0, 10) })
+      setMostrarForm(false)
+      await cargarMovimientos()
+    } catch (err) {
+      setErrorForm(extraerMensajeError(err, 'No se pudo registrar el gasto'))
+    } finally {
+      setGuardando(false)
+    }
   }
 
-  // Exportar el cierre de caja / movimientos filtrados a CSV
   const exportarCSV = () => {
     const encabezado = ['Fecha', 'Tipo', 'Descripcion', 'Monto']
-    const filas = movimientosFiltrados.map((m) => [
+    const filas = movimientos.map((m) => [
       m.fecha,
       m.tipo,
-      `"${m.descripcion.replace(/"/g, '""')}"`,
+      `"${String(m.descripcion || '').replace(/"/g, '""')}"`,
       m.monto,
     ])
     const resumenFilas = [
@@ -59,7 +93,6 @@ export default function CajaReportes() {
       ['Saldo', resumen.saldo],
     ]
     const csv = [encabezado, ...filas, ...resumenFilas].map((f) => f.join(',')).join('\n')
-
     const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
@@ -78,13 +111,20 @@ export default function CajaReportes() {
         </div>
         <div className="flex gap-2">
           <button
+            onClick={() => cargarMovimientos()}
+            disabled={cargando}
+            className="bg-slate-800 hover:bg-slate-900 text-white font-medium px-4 py-2 rounded-lg disabled:opacity-60"
+          >
+            {cargando ? 'Cargando...' : 'Actualizar'}
+          </button>
+          <button
             onClick={exportarCSV}
-            className="bg-slate-800 hover:bg-slate-900 text-white font-medium px-4 py-2 rounded-lg"
+            className="bg-slate-700 hover:bg-slate-800 text-white font-medium px-4 py-2 rounded-lg"
           >
             Exportar CSV
           </button>
           <button
-            onClick={() => { setError(''); setMostrarForm(true) }}
+            onClick={() => { setErrorForm(''); setMostrarForm(true) }}
             className="bg-red-600 hover:bg-red-700 text-white font-medium px-4 py-2 rounded-lg"
           >
             + Registrar gasto
@@ -92,7 +132,13 @@ export default function CajaReportes() {
         </div>
       </div>
 
-      {/* Resumen del día / periodo filtrado */}
+      {errorGlobal && (
+        <div className="mb-4 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-3 py-2">
+          {errorGlobal}
+        </div>
+      )}
+
+      {/* Resumen */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <div className="bg-white rounded-xl shadow-sm p-4 border-l-4 border-green-500">
           <p className="text-xs text-gray-500">Ingresos</p>
@@ -108,23 +154,26 @@ export default function CajaReportes() {
         </div>
       </div>
 
-      {/* Filtro por fecha */}
+      {/* Filtro fecha */}
       <div className="bg-white rounded-xl shadow-sm p-4 mb-6 flex flex-wrap items-center gap-3">
         <label className="text-sm font-medium text-gray-700">Filtrar por fecha:</label>
         <input
           type="date"
           value={fechaFiltro}
-          onChange={(e) => setFechaFiltro(e.target.value)}
+          onChange={handleFiltrar}
           className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
         />
         {fechaFiltro && (
-          <button onClick={() => setFechaFiltro('')} className="text-sm text-blue-600 underline">
+          <button
+            onClick={() => { setFechaFiltro(''); cargarMovimientos('') }}
+            className="text-sm text-blue-600 underline"
+          >
             Limpiar filtro
           </button>
         )}
       </div>
 
-      {/* Formulario de gasto */}
+      {/* Formulario gasto */}
       {mostrarForm && (
         <div className="bg-white rounded-xl shadow-sm p-6 mb-6 border border-gray-200">
           <h2 className="text-lg font-semibold mb-4">Registrar gasto</h2>
@@ -142,21 +191,25 @@ export default function CajaReportes() {
               <input type="date" name="fecha" value={form.fecha} onChange={handleChange} required className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
             </div>
 
-            {error && (
+            {errorForm && (
               <div className="sm:col-span-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-3 py-2">
-                {error}
+                {errorForm}
               </div>
             )}
 
             <div className="sm:col-span-3 flex gap-2 justify-end">
-              <button type="button" onClick={() => setMostrarForm(false)} className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700">Cancelar</button>
-              <button type="submit" className="px-4 py-2 rounded-lg bg-red-600 text-white font-medium">Guardar gasto</button>
+              <button type="button" onClick={() => setMostrarForm(false)} className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700" disabled={guardando}>
+                Cancelar
+              </button>
+              <button type="submit" className="px-4 py-2 rounded-lg bg-red-600 text-white font-medium disabled:opacity-60" disabled={guardando}>
+                {guardando ? 'Guardando...' : 'Guardar gasto'}
+              </button>
             </div>
           </form>
         </div>
       )}
 
-      {/* Tabla de movimientos */}
+      {/* Tabla */}
       <div className="bg-white rounded-xl shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-gray-50 text-gray-600">
@@ -168,26 +221,31 @@ export default function CajaReportes() {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {movimientosFiltrados.map((m) => (
-              <tr key={m.id} className="hover:bg-gray-50">
-                <td className="px-4 py-3">{m.fecha}</td>
-                <td className="px-4 py-3">
-                  <span className={`px-2 py-1 rounded-full text-xs font-semibold capitalize ${m.tipo === 'ingreso' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                    {m.tipo}
-                  </span>
-                </td>
-                <td className="px-4 py-3">{m.descripcion}</td>
-                <td className={`px-4 py-3 text-right font-semibold ${m.tipo === 'ingreso' ? 'text-green-700' : 'text-red-700'}`}>
-                  {m.tipo === 'ingreso' ? '+' : '-'}${m.monto.toLocaleString('es-CO')}
-                </td>
+            {cargando ? (
+              <tr>
+                <td colSpan={4} className="text-center text-gray-400 py-6">Cargando movimientos...</td>
               </tr>
-            ))}
-            {movimientosFiltrados.length === 0 && (
+            ) : movimientos.length === 0 ? (
               <tr>
                 <td colSpan={4} className="text-center text-gray-400 py-6">
                   No hay movimientos para esta fecha.
                 </td>
               </tr>
+            ) : (
+              movimientos.map((m) => (
+                <tr key={m.id} className="hover:bg-gray-50">
+                  <td className="px-4 py-3">{m.fecha}</td>
+                  <td className="px-4 py-3">
+                    <span className={`px-2 py-1 rounded-full text-xs font-semibold capitalize ${m.tipo === 'ingreso' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                      {m.tipo}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">{m.descripcion}</td>
+                  <td className={`px-4 py-3 text-right font-semibold ${m.tipo === 'ingreso' ? 'text-green-700' : 'text-red-700'}`}>
+                    {m.tipo === 'ingreso' ? '+' : '-'}${Number(m.monto || 0).toLocaleString('es-CO')}
+                  </td>
+                </tr>
+              ))
             )}
           </tbody>
         </table>

@@ -58,8 +58,8 @@ export default function ConsultaReserva() {
             <p><span className="font-semibold">Código:</span> {reserva.codigo}</p>
             <p><span className="font-semibold">Estado:</span> {reserva.estado}</p>
             <p><span className="font-semibold">Habitación:</span> {reserva.habitacion?.numero}</p>
-            <p><span className="font-semibold">Inicio:</span> {reserva.fecha_inicio}</p>
-            <p><span className="font-semibold">Fin:</span> {reserva.fecha_fin}</p>
+            <p><span className="font-semibold">Inicio:</span> {reserva.fecha_inicio ? new Date(reserva.fecha_inicio).toLocaleString('es-CO') : '—'}</p>
+            <p><span className="font-semibold">Fin:</span> {reserva.fecha_fin ? new Date(reserva.fecha_fin).toLocaleString('es-CO') : '—'}</p>
             <p><span className="font-semibold">Total:</span> ${Number(reserva.total).toLocaleString('es-CO')}</p>
           </div>
         )}
