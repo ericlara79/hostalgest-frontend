@@ -234,7 +234,9 @@ export default function CajaReportes() {
             ) : (
               movimientos.map((m) => (
                 <tr key={m.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3">{m.fecha}</td>
+                  <td className="px-4 py-3">
+                    {m.fecha ? new Date(m.fecha).toLocaleString('es-CO') : '—'}
+                  </td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-1 rounded-full text-xs font-semibold capitalize ${m.tipo === 'ingreso' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
                       {m.tipo}
