@@ -25,7 +25,14 @@ Proyecto de Ingeniería Web (ACA). Este documento resume el proceso de construcc
 - Se ajustó `GestionHabitaciones` para respetar las transiciones manuales de estado permitidas por RF-09.
 - Se probó el flujo completo de reserva: crear → check-in → check-out → cambio automático de habitación a `limpieza`.
 
+## 2026-12-24 — Caja, usuarios, pruebas y documentación
+- Se actualizó el backend local con los controladores `CajaController` y `UsuarioController`.
+- Se conectaron al backend real `CajaReportes` (movimientos, registro de gastos y exportación CSV) y `GestionUsuarios` (listado, creación, edición y activación/desactivación).
+- Se formatearon las fechas de los movimientos de caja a formato local (`es-CO`).
+- Se confirmó que el check-out registra automáticamente el ingreso en caja (RF-34).
+- Se configuró **Vitest + React Testing Library** y se agregaron 8 pruebas unitarias (`errorHelper` y `ProtectedRoute`).
+- Se actualizó la documentación (`README.md`, `.env.example`, `Docs/BITACORA.md`).
+
 ## Pendientes
-- Conectar `CajaReportes` y `GestionUsuarios` cuando el backend exponga `CajaController` y `UsuarioController`.
-- Pruebas unitarias/componentes con Vitest.
 - Despliegue del frontend (Vercel/Netlify) y del backend (servicio gratuito).
+- Revisión final contra el SRS antes de la entrega.
