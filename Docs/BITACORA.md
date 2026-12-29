@@ -52,7 +52,19 @@ Proyecto de Ingeniería Web (ACA). Este documento resume el proceso de construcc
   - Check-in y check-out con cambio automático a `limpieza`.
   - Caja y reportes con ingresos automáticos y registro de gastos.
 
+## 2026-12-29 — Suite de pruebas Postman (QA)
+
+- Se amplió la colección de Postman a **26 requests** cubriendo todos los módulos (Auth, Habitaciones, Huéspedes, Reservas, Caja, Usuarios) y todos los métodos HTTP (GET, POST, PUT, PATCH, DELETE) con casos de éxito y error.
+- Se configuraron scripts de test automáticos en Postman con variables dinámicas (habitación, huésped, fechas y email únicos) y se ejecutó la suite completa con el Collection Runner: **27 tests pasados, 0 errores**.
+- Se agregaron pruebas unitarias de frontend con Vitest (8 pruebas: `errorHelper` y `ProtectedRoute`).
+- Se confirmó con el compañero que el backend quedó desplegado en **Amazon EC2 (AWS Free Tier)**.
+
 ## Pendientes
-- Revisión final contra el SRS.
-- Pruebas de regresión en producción.
-- Preparación de la entrega (documentación, capturas).
+
+- Pruebas unitarias/integración en backend con PHPUnit (mínimo 4) — pendiente del compañero.
+- Confirmar que `FRONTEND_URL` en el `.env` del servidor EC2 esté con `https://hostalgest-frontend.vercel.app` y que la URL `https://hostalgest.duckdns.org` apunte al EC2.
+- Obtener capturas de la consola AWS EC2 (instancia, grupo de seguridad, IP) para el informe.
+- Capturas responsivas (móvil/tablet) y matriz de casos de prueba para el informe.
+- Documentación de endpoints (Swagger/OpenAPI o tabla descriptiva) para el informe.
+- Video Pitch de sustentación (máx. 5 min, ambos integrantes en cámara, demo en vivo y ejecución de pruebas).
+- Informe PDF consolidado con los 8 puntos del formato ACA.
