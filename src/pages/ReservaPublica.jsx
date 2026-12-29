@@ -59,7 +59,19 @@ export default function ReservaPublica() {
     }
     setEnviando(true)
     try {
-      const res = await crearReservaPublica({ ...form, habitacion_id: habitacionId })
+     const payload = {
+  huesped: {
+    nombre: form.nombre,
+    documento: form.documento,
+    telefono: form.telefono,
+    email: form.email || null,
+  },
+  habitacion_id: habitacionId,
+  fecha_inicio: form.inicio,
+  fecha_fin: form.fin,
+  tipo_tarifa: form.tipo_tarifa,
+}
+const res = await crearReservaPublica(payload)
       setCodigo(res.data.codigo || res.data.reserva?.codigo || '')
     } catch (err) {
       setError(extraerMensajeError(err, 'No se pudo crear la reserva'))
