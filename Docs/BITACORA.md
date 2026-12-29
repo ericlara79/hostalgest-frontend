@@ -33,6 +33,26 @@ Proyecto de Ingeniería Web (ACA). Este documento resume el proceso de construcc
 - Se configuró **Vitest + React Testing Library** y se agregaron 8 pruebas unitarias (`errorHelper` y `ProtectedRoute`).
 - Se actualizó la documentación (`README.md`, `.env.example`, `Docs/BITACORA.md`).
 
+## 2026-12-28 — Despliegue en producción e integración final
+
+- Se desplegó el frontend en **Vercel** con la URL pública:
+  `https://hostalgest-frontend.vercel.app`
+- Se conectó el frontend al backend en producción:
+  `https://hostalgest.duckdns.org/api`
+- Se configuró la variable de entorno `FRONTEND_URL` en el backend para permitir CORS desde el dominio de Vercel.
+- Se configuró `VITE_API_URL` en Vercel apuntando al backend público.
+- Se agregó `vercel.json` con rewrites para las rutas SPA (`/login`, `/dashboard`, etc.).
+- Se corrigió el payload de la reserva pública: el backend espera los datos del huésped anidados dentro de un objeto `huesped`.
+- Se verificó el flujo completo en producción:
+  - Login con Sanctum.
+  - Mapa de habitaciones con datos reales.
+  - Gestión de habitaciones y usuarios.
+  - Reserva desde mostrador y reserva pública (código `HG-FUSRD2`).
+  - Consulta de reserva por código.
+  - Check-in y check-out con cambio automático a `limpieza`.
+  - Caja y reportes con ingresos automáticos y registro de gastos.
+
 ## Pendientes
-- Despliegue del frontend (Vercel/Netlify) y del backend (servicio gratuito).
-- Revisión final contra el SRS antes de la entrega.
+- Revisión final contra el SRS.
+- Pruebas de regresión en producción.
+- Preparación de la entrega (documentación, capturas).
